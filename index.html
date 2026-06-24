@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Счётчик</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent: #10b981;
+            --text: #f8fafc;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 360px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h2 { margin: 0 0 20px 0; font-size: 1.5rem; text-align: center; color: var(--accent); }
+        label { display: block; margin-bottom: 8px; font-size: 0.85rem; color: #94a3b8; }
+        input, select {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #fff;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: var(--accent); }
+        .result {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px dashed var(--accent);
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #34d399;
+        }
+        button {
+            width: 100%;
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>💸 Делёж чека & Расходы</h2>
+    
+    <label>Сумма в чеке (руб.)</label>
+    <input type="number" id="amount" placeholder="0" oninput="calculate()">
+
+    <label>На скольких человек делим?</label>
+    <input type="number" id="people" value="1" min="1" oninput="calculate()">
+
+    <label>Категория траты</label>
+    <select id="category">
+        <option value="🍔 Еда / Фастфуд">🍔 Еда / Кафе</option>
+        <option value="🎬 Развлечения">🎬 Кино / Развлечения</option>
+        <option value="🎁 Подарки">🎁 Подарки друзьям</option>
+        <option value="🚌 Транспорт">🚌 Такси / Проезд</option>
+    </select>
+
+    <div class="result" id="resultBlock">Каждый платит: 0 руб.</div>
+
+    <button onclick="sendDataToBot()">Записать расход в бот</button>
+</div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    function calculate() {
+        const amount = parseFloat(document.getElementById('amount').value) || 0;
+        const people = parseInt(document.getElementById('people').value) || 1;
+        const share = (amount / people).toFixed(2);
+        
+        document.getElementById('resultBlock').innerText = `Каждый платит: ${share} руб.`;
+    }
+
+    function sendDataToBot() {
+        const amount = parseFloat(document.getElementById('amount').value) || 0;
+        const people = parseInt(document.getElementById('people').value) || 1;
+        const category = document.getElementById('category').value;
+        
+        if (amount <= 0) {
+            alert("Введите корректную сумму");
+            return;
+        }
+
+        const payload = {
+            total: amount,
+            per_person: (amount / people).toFixed(2),
+            people_count: people,
+            cat: category
+        };
+
+        tg.sendData(JSON.stringify(payload));
+        tg.close();
+    }
+</script>
+</body>
+</html>
